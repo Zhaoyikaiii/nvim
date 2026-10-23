@@ -1,16 +1,17 @@
--- Markdown in-buffer preview (also used by avante.nvim as a dependency)
+-- Markdown preview and Obsidian notes.
 return {
   {
-    "epwalsh/obsidian.nvim",
-    version = "*",
+    "obsidian-nvim/obsidian.nvim",
+    version = "^3",
     lazy = true,
     ft = "markdown",
     dependencies = { "nvim-lua/plenary.nvim" },
     opts = {
+      legacy_commands = false,
       workspaces = {
         {
           name = "TheForest",
-          path = "/root/workspace/TheForest",
+          path = vim.env.OBSIDIAN_VAULT or vim.fn.expand("~/workspace/TheForest"),
         },
       },
       -- 日记笔记
@@ -18,9 +19,7 @@ return {
         folder = "daily",
         date_format = "%Y-%m-%d",
       },
-      -- 补全（nvim-cmp）
       completion = {
-        nvim_cmp = false,
         min_chars = 2,
       },
       -- 新建笔记时使用标题作为文件名
@@ -32,22 +31,22 @@ return {
         end
       end,
       -- wiki 链接样式
-      preferred_link_style = "wiki",
+      link = { style = "wiki" },
       -- 用 telescope 作选择器
       picker = {
         name = "telescope.nvim",
       },
     },
     keys = {
-      { "<leader>on", "<cmd>ObsidianNew<cr>",          desc = "New note" },
-      { "<leader>oo", "<cmd>ObsidianOpen<cr>",         desc = "Open in Obsidian app" },
-      { "<leader>os", "<cmd>ObsidianSearch<cr>",       desc = "Search notes" },
-      { "<leader>oq", "<cmd>ObsidianQuickSwitch<cr>",  desc = "Quick switch note" },
-      { "<leader>ob", "<cmd>ObsidianBacklinks<cr>",    desc = "Backlinks" },
-      { "<leader>ot", "<cmd>ObsidianTags<cr>",         desc = "Tags" },
-      { "<leader>od", "<cmd>ObsidianToday<cr>",        desc = "Today's daily note" },
-      { "<leader>ol", "<cmd>ObsidianLink<cr>",         desc = "Link selection",      mode = "v" },
-      { "<leader>or", "<cmd>ObsidianRename<cr>",       desc = "Rename note" },
+      { "<leader>on", "<cmd>Obsidian new<cr>", desc = "New note" },
+      { "<leader>oo", "<cmd>Obsidian open<cr>", desc = "Open in Obsidian app" },
+      { "<leader>os", "<cmd>Obsidian search<cr>", desc = "Search notes" },
+      { "<leader>oq", "<cmd>Obsidian quick_switch<cr>", desc = "Quick switch note" },
+      { "<leader>ob", "<cmd>Obsidian backlinks<cr>", desc = "Backlinks" },
+      { "<leader>ot", "<cmd>Obsidian tags<cr>", desc = "Tags" },
+      { "<leader>od", "<cmd>Obsidian today<cr>", desc = "Today's daily note" },
+      { "<leader>ol", "<cmd>Obsidian link<cr>", desc = "Link selection", mode = "v" },
+      { "<leader>or", "<cmd>Obsidian rename<cr>", desc = "Rename note" },
     },
   },
   {

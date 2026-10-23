@@ -1,5 +1,6 @@
 -- gopls config
 return {
+  init_options = { semanticTokens = true },
   settings = {
     gopls = {
       gofumpt = true,
@@ -32,7 +33,6 @@ return {
       completeUnimported = true,
       staticcheck = true,
       directoryFilters = { "-.git", "-.vscode", "-.idea", "-node_modules" },
-      semanticTokens = true,
     },
   },
 }

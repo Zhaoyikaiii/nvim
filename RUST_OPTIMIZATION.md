@@ -1,105 +1,29 @@
-# Neovim 内存优化配置
+# Rust 性能与语言服务
 
-这个配置专门针对rust-analyzer的高内存占用问题进行了优化。
+Rust 配置位于 `lua/plugins/rust.lua`，在插件初始化前写入 `vim.g.rustaceanvim`。
+Neovim 的另一条 LSP 管理路径禁用了 `rust_analyzer`，避免同一项目启动两个客户端。
 
-## 🎯 优化目标
+## 默认行为
 
-将rust-analyzer的内存占用从4GB降低到512MB以下，适合日常开发使用。
+- 使用项目默认 Cargo features，不强制启用全部 features。
+- 保留 proc-macro 展开、自动导入及正常诊断。
+- 保存检查使用 clippy。
+- 排除 `.git`、`target`、`node_modules`、`dist` 目录。
+- 大文件仍然是 `rust` 文件类型，语言服务不会因文件大小被整体禁用。
+- rustaceanvim 保持在 8.x，以兼容 Neovim 0.11；所有机器升级到 0.12 后再评估 9.x。
 
-## 🔧 主要优化措施
+## 遇到内存或延迟问题
 
-### 1. rust-analyzer配置优化
-- **禁用proc macros**: 最大的内存消耗源
-- **限制代码补全**: 减少补全条目数量
-- **禁用代码透镜**: 关闭inlay hints和lens
-- **优化缓存设置**: 减少LRU缓存容量
-- **内存限制**: 设置2GB硬性限制
+先区分 Neovim、rust-analyzer 和 cargo/rustc 进程的占用。Neovim 的 Lua 垃圾回收
+不能回收 rust-analyzer 的内存，编辑器的内存阈值也不构成语言服务器的硬性上限。
 
-### 2. 全局性能优化
-- **Treesitter优化**: 对大文件禁用语法高亮
-- **补全引擎优化**: 减少debounce时间和结果数量
-- **UI组件简化**: 禁用耗电的界面元素
-- **文件监听优化**: 排除不必要的目录
+在真实项目中对比修改前后的进程内存和响应时间，再按需调整：
 
-### 3. 自动内存管理
-- **实时监控**: 每30秒检查内存使用
-- **自动清理**: 达到75%阈值时触发清理
-- **智能LSP管理**: 停止不活跃的LSP客户端
+1. 检查工作区是否打开了不需要的 crate，是否启用了不需要的 Cargo features。
+2. 将低内存项目的 `cargo.features`、`numThreads`、`cachePriming.enable` 或
+   `lru.capacity` 设为适合实际项目的值。较小缓存可能增加重新计算。
+3. 如频繁 clippy 导致等待，可将 `check.command` 改为 `check`，另行运行 clippy。
+4. 需要时用 `<leader>rr` 手动重启，而不是用定时器停止其他项目的语言服务。
 
-## 🚀 使用方法
-
-### 启动nvim
-```bash
-nvim
-```
-
-### Rust开发快捷键
-- `<leader>rr` - 重启rust-analyzer
-- `<leader>rs` - 启动rust-analyzer
-- `<leader>rx` - 停止rust-analyzer
-- `<leader>rc` - 重新加载工作区
-- `<leader>rm` - 清除诊断信息
-
-### 内存管理快捷键
-- `<leader>mc` - 手动内存清理
-- `<leader>ms` - 查看当前内存使用
-
-### 可用命令
-- `:MemoryCleanup` - 手动执行内存清理
-- `:MemoryStatus` - 显示当前内存状态
-
-## 📊 内存监控
-
-配置包含自动内存监控：
-- 检查间隔: 15秒
-- 清理阈值: 60% (约300MB)
-- 最大内存限制: 512MB
-
-## ⚙️ 自定义配置
-
-可以通过修改 `lua/config/memory-manager.lua` 调整设置：
-
-```lua
-require("config.memory-manager").setup({
-  max_memory_mb = 512,      -- 最大内存限制
-  check_interval = 15000,   -- 检查间隔(毫秒)
-  cleanup_threshold = 0.6,  -- 清理阈值
-})
-```
-
-## 🔍 故障排除
-
-### 如果内存仍然很高：
-1. 检查是否有其他LSP客户端在运行
-2. 手动执行 `:MemoryCleanup`
-3. 重启nvim
-4. 检查Rust项目规模
-
-### 如果rust-analyzer功能不足：
-1. 编辑 `lua/plugins/rust.lua` 启用需要的功能
-2. 调整proc macros设置
-3. 增加缓存大小
-
-## 📈 性能建议
-
-1. **项目结构**: 避免过大的工作空间
-2. **依赖管理**: 定期清理不必要的依赖
-3. **文件管理**: 关闭不使用的buffer
-4. **定期重启**: 长时间使用后重启nvim
-
-## 🎉 预期效果
-
-- **内存占用**: 从4GB降至512MB以下
-- **启动时间**: 减少60-80%
-- **响应速度**: 更快的补全和诊断响应
-- **系统稳定性**: 完全避免内存溢出问题
-
-## 💡 极限优化说明
-
-当前配置采用了极限内存优化策略：
-- **proc macros完全禁用**: 最大内存节省
-- **缓存降至最低**: 只保留必要功能
-- **自动清理机制**: 15秒检查一次
-- **LSP客户端管理**: 非必需服务立即停止
-
-如果发现某些功能缺失，可以逐步调整配置启用需要的功能。
+不承诺固定的 512MB 上限或未经测量的启动加速比例。
+当前参数含义以 [rust-analyzer 官方配置文档](https://rust-analyzer.github.io/book/configuration.html) 为准。

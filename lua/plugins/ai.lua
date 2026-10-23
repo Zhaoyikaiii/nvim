@@ -2,7 +2,7 @@ return {
   {
     "johnseth97/codex.nvim",
     lazy = true,
-    cmd = { "OpenCode", "OpenCodeToggle" },
+    cmd = { "Codex", "CodexToggle" },
     keys = {
       {
         "<leader>aa",

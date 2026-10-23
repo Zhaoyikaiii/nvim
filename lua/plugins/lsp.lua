@@ -1,40 +1,34 @@
--- LSP-related shared configuration
 return {
-  -- Configure mason.nvim for LSP management
   {
-    "mason-org/mason.nvim",
+    "neovim/nvim-lspconfig",
     opts = {
-      max_concurrent_installers = 1, -- Limit concurrent installations
-    },
-  },
-
-  -- Configure telescope for code actions (on-demand instead of always active)
-  {
-    "nvim-telescope/telescope.nvim",
-    opts = {
-      pickers = {
-        lsp_references = {
-          theme = "dropdown",
-          previewer = false, -- Disable previewer to save memory
-        },
-        lsp_definitions = {
-          theme = "dropdown",
-          previewer = false,
-        },
-        lsp_implementations = {
-          theme = "dropdown",
-          previewer = false,
-        },
+      servers = {
+        gopls = require("lsp.gopls"),
+        basedpyright = require("lsp.basedpyright"),
+        ruff = require("lsp.ruff"),
+        vtsls = require("lsp.vtsls"),
+        lua_ls = require("lsp.lua_ls"),
+        -- rustaceanvim owns this client; avoid starting a second rust-analyzer.
+        rust_analyzer = { enabled = false },
       },
     },
   },
-
-  -- Auto-save configuration to reduce LSP load
   {
     "okuuva/auto-save.nvim",
+    event = { "BufReadPost", "BufNewFile" },
     opts = {
-      trigger_events = { "InsertLeave", "BufLeave" }, -- Less frequent saves
-      debounce_delay = 2000, -- Increase debounce to reduce LSP calls
+      trigger_events = {
+        immediate_save = { "BufLeave" },
+        defer_save = { "InsertLeave" },
+        cancel_deferred_save = { "InsertEnter" },
+      },
+      debounce_delay = 2000,
+      condition = function(buf)
+        return vim.bo[buf].buftype == ""
+          and vim.bo[buf].filetype ~= "gitcommit"
+          and vim.bo[buf].filetype ~= "gitrebase"
+          and vim.api.nvim_buf_get_name(buf) ~= ""
+      end,
     },
   },
 }

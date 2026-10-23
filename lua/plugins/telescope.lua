@@ -34,6 +34,9 @@ return {
         },
         pickers = {
           find_files = { hidden = true },
+          lsp_references = { theme = "dropdown", previewer = false },
+          lsp_definitions = { theme = "dropdown", previewer = false },
+          lsp_implementations = { theme = "dropdown", previewer = false },
         },
       }
     end,
@@ -43,17 +46,27 @@ return {
       pcall(telescope.load_extension, "fzf")
     end,
     keys = {
-      { "<leader>ff", "<cmd>Telescope find_files<cr>",             desc = "Find files" },
-      { "<leader>fb", "<cmd>Telescope buffers<cr>",                desc = "Buffers" },
-      { "<leader>fh", "<cmd>Telescope help_tags<cr>",              desc = "Help" },
-      { "<leader>fr", "<cmd>Telescope oldfiles<cr>",               desc = "Recent files" },
-      { "<leader>fc", "<cmd>Telescope git_commits<cr>",            desc = "Git commits" },
-      { "<leader>fs", "<cmd>Telescope lsp_document_symbols<cr>",   desc = "Document symbols" },
-      { "<leader>fw", "<cmd>Telescope lsp_workspace_symbols<cr>",  desc = "Workspace symbols" },
-      { "<leader>fd", "<cmd>Telescope diagnostics<cr>",            desc = "Diagnostics" },
-      { "<leader>/",  "<cmd>Telescope current_buffer_fuzzy_find<cr>", desc = "Fuzzy find in buffer" },
-      { "<leader>f~", "<cmd>Telescope grep_string<cr>",             desc = "Grep word under cursor", mode = { "n", "v" } },
-      { "gf",         "<cmd>Telescope grep_string<cr>",             desc = "Grep word under cursor", mode = { "n", "v" } },
+      { "<leader>ff", "<cmd>Telescope find_files<cr>", desc = "Find files" },
+      { "<leader>fb", "<cmd>Telescope buffers<cr>", desc = "Buffers" },
+      { "<leader>fh", "<cmd>Telescope help_tags<cr>", desc = "Help" },
+      { "<leader>fr", "<cmd>Telescope oldfiles<cr>", desc = "Recent files" },
+      { "<leader>fc", "<cmd>Telescope git_commits<cr>", desc = "Git commits" },
+      { "<leader>fs", "<cmd>Telescope lsp_document_symbols<cr>", desc = "Document symbols" },
+      { "<leader>fw", "<cmd>Telescope lsp_workspace_symbols<cr>", desc = "Workspace symbols" },
+      { "<leader>fd", "<cmd>Telescope diagnostics<cr>", desc = "Diagnostics" },
+      { "<leader>/", "<cmd>Telescope current_buffer_fuzzy_find<cr>", desc = "Fuzzy find in buffer" },
+      {
+        "<leader>f~",
+        "<cmd>Telescope grep_string<cr>",
+        desc = "Grep word under cursor",
+        mode = { "n", "v" },
+      },
+      {
+        "gf",
+        "<cmd>Telescope grep_string<cr>",
+        desc = "Grep word under cursor",
+        mode = { "n", "v" },
+      },
     },
   },
 }

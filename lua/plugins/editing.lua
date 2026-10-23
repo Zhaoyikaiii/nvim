@@ -1,11 +1,6 @@
 -- Editing feel: comment, surround, autopairs, ui enhancements
 return {
-  -- Comment toggle (treesitter-aware)
-  {
-    "numToStr/Comment.nvim",
-    event = "VeryLazy",
-    opts = {},
-  },
+  -- Comments, pairs and indent guides use LazyVim's defaults.
 
   -- Surround: cs, ds, ys operations
   {
@@ -15,26 +10,13 @@ return {
     opts = {},
   },
 
-  -- Autopairs
-  {
-    "windwp/nvim-autopairs",
-    event = "InsertEnter",
-    opts = {
-      check_ts = true,
-      ts_config = {
-        lua  = { "string", "source" },
-        go   = { "string" },
-      },
-    },
-  },
-
   -- Status line
   {
     "nvim-lualine/lualine.nvim",
     event = "VeryLazy",
     opts = {
       options = {
-        theme = "tokyonight",
+        theme = "auto",
         globalstatus = true,
         disabled_filetypes = { statusline = { "dashboard", "oil" } },
       },
@@ -45,20 +27,6 @@ return {
         lualine_x = { "encoding", "fileformat", "filetype" },
         lualine_y = { "progress" },
         lualine_z = { "location" },
-      },
-    },
-  },
-
-  -- Indent guides
-  {
-    "lukas-reineke/indent-blankline.nvim",
-    event = { "BufReadPost", "BufNewFile" },
-    main = "ibl",
-    opts = {
-      indent = { char = "│" },
-      scope  = { enabled = true },
-      exclude = {
-        filetypes = { "help", "dashboard", "oil", "lazy" },
       },
     },
   },
@@ -76,9 +44,21 @@ return {
     dependencies = { "nvim-lua/plenary.nvim" },
     opts = {},
     keys = {
-      { "]T",         function() require("todo-comments").jump_next() end, desc = "Next TODO" },
-      { "[T",         function() require("todo-comments").jump_prev() end, desc = "Prev TODO" },
-      { "<leader>ft", "<cmd>TodoTelescope<cr>",                            desc = "Find TODOs" },
+      {
+        "]T",
+        function()
+          require("todo-comments").jump_next()
+        end,
+        desc = "Next TODO",
+      },
+      {
+        "[T",
+        function()
+          require("todo-comments").jump_prev()
+        end,
+        desc = "Prev TODO",
+      },
+      { "<leader>ft", "<cmd>TodoTelescope<cr>", desc = "Find TODOs" },
     },
   },
 }

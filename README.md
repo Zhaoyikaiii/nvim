@@ -1,4 +1,86 @@
-# 💤 LazyVim
+# Neovim configuration
 
-A starter template for [LazyVim](https://github.com/LazyVim/LazyVim).
-Refer to the [documentation](https://lazyvim.github.io/installation) to get started.
+基于 LazyVim，主要用于 Linux / SSH，兼顾 Windows。保留 Go / Rust / Python / TypeScript、Telescope + Snacks、Oil、Git、测试及调试工作流。
+
+## 环境要求
+
+- Neovim >= 0.11.3，推荐使用最新稳定版 0.12。
+- Git、ripgrep、fd、C 编译器、tar、curl，以及与 nvim-treesitter 匹配的 tree-sitter CLI。
+- Go、Node.js/npm、Python，以及 Rust 的 rustup 工具链，按使用的语言安装。
+- Rust：运行 `rustup component add rust-analyzer rustfmt clippy`。
+- Nerd Font 用于图标；SSH 终端需支持 OSC52 复制。
+
+Ubuntu 22.04 等较旧系统需留意 tree-sitter CLI 预编译包的 glibc 要求；
+可使用发行版兼容的版本或从源码构建，而不是强行运行不兼容的二进制。
+
+LazyVim 使用 16.x；rustaceanvim 使用兼容 Neovim 0.11 的 8.x。
+Treesitter 的 Neovim 版本兼容由 LazyVim 管理。升级前运行 `:checkhealth` 检查缺失依赖。
+
+## 安装与更新
+
+Linux 配置目录：`~/.config/nvim`；Windows：`%LOCALAPPDATA%/nvim`。
+已有配置请先备份，再将本仓库克隆到对应目录。
+
+首次启动等待插件与 Mason 工具安装完成，然后重启。外部工具版本由 Mason / rustup 管理，
+不包含在 `lazy-lock.json` 中。
+
+- `:Lazy restore`：恢复仓库锁文件中的插件版本。
+- `:Lazy update`：更新兼容范围内的插件；验证后提交新的锁文件。
+- `:TSUpdate`：同步解析器。
+- `:LazyExtras`：管理扩展，当前启用了 Go、LuaSnip 和 Neotest。
+
+## 配置入口
+
+- `lua/plugins/lsp.lua` 显式加载 `lua/lsp/*.lua`，统一管理语言服务器参数。
+- Go 的默认集成来自官方 Extra；个人覆盖保留在 `lua/lsp/gopls.lua`。
+- Rust 由 rustaceanvim 单独启动，避免重复 rust-analyzer。见 [Rust 性能说明](RUST_OPTIMIZATION.md)。
+- Treesitter、Mason、格式化和 lint 保留 LazyVim 的初始化，只覆盖选项。
+- Python 诊断由 Ruff LSP 提供，避免 nvim-lint 重复运行 Ruff。
+- Go 测试使用官方 Extra 配套的 neotest-golang；Rust 测试使用 rustaceanvim adapter。
+- 自动保存：离开缓冲区立即保存，退出插入模式后延迟两秒保存；提交信息不自动保存。
+- 大文件保持真实文件类型；不再用 rust_off 关闭整套语言功能。
+
+## SSH 和本地桌面
+
+仅在存在 `SSH_CONNECTION` 或 `SSH_TTY` 时启用 OSC52 复制，并将 HTTP(S) 链接复制到本地剪贴板。
+SSH 下的 `p` / `"+p` 使用 Neovim 内已有寄存器内容，不主动向终端查询剪贴板；
+粘贴桌面剪贴板内容请使用终端粘贴快捷键。tmux 还需允许剪贴板透传。
+
+Windows / 本地 Linux 会话使用 Neovim 的本地剪贴板和 URL 打开功能。
+
+## 笔记目录
+
+Obsidian 使用社区维护的 `obsidian-nvim/obsidian.nvim` 3.x，默认笔记目录为
+`~/workspace/TheForest`，可用环境变量 `OBSIDIAN_VAULT` 指定已有笔记库。
+原先 root 用户的 `/root/workspace/TheForest` 路径保持一致。命令更新为
+`:Obsidian new`、`:Obsidian search` 等，原来的 `<leader>o...` 键位保留。
+
+## 常用键位
+
+| 键位 | 功能 |
+| --- | --- |
+| `<leader>ff` / `<leader>fg` | Telescope 文件搜索 / Snacks 全局搜索 |
+| `-` | Oil 文件管理 |
+| `<leader>cf` / `<leader>cL` | 格式化 / 手动 lint |
+| `<leader>tt` / `<leader>tf` / `<leader>tT` | 最近测试 / 当前文件 / 当前模块测试 |
+| `<leader>rr` / `<leader>rx` / `<leader>rc` | 重启 Rust LSP / 停止 / 重新加载工作区 |
+| `<leader>dgt` | 调试最近的 Go 测试 |
+| `<leader>aa` | 打开 Codex 窗口 |
+
+注释、自动配对和缩进线使用 LazyVim 默认实现。原来的内存清理命令已移除：
+编辑器不会再清空复制/搜索记录，也不会因内存阈值或目录切换停止语言服务器。
+
+## 验证
+
+插件安装完成后，在仓库目录运行：
+
+```sh
+nvim --headless "+lua dofile('tests/smoke.lua')"
+nvim --clean -l tests/ssh.lua
+```
+
+此检查加载真实插件并验证 LSP 参数、LuaSnip 展开、测试适配器、目录切换和大 Rust 文件的文件类型。
+它需要当前 Neovim 的配置目录指向本仓库。验证用的缓冲区和临时文件会被清理。
+
+同时在自己的项目中验证 `gd`、补全、保存格式化、测试和调试；
+使用 `:checkhealth vim.lsp`、`:checkhealth nvim-treesitter` 和 `:ConformInfo` 排查外部工具问题。
