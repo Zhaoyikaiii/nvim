@@ -68,6 +68,29 @@ Harpoon 2 按工作目录保存书签。从仓库根目录启动 Neovim，可以
 按 `<leader>H` 添加当前文件，按 `<leader>h` 编辑书签列表，按 `<leader>1` 到 `<leader>9` 跳转。
 在支持调用层级的语言中，用 `gai` 查看谁调用了当前函数，`gao` 查看它调用了哪些函数。
 
+## Codex 分屏
+
+需在终端中安装并登录 Codex CLI，确保 `codex` 在 PATH 中。Sidekick 使用已有的 CLI 配置，
+从当前工作目录启动。它不启用 Copilot 补全。按 `<leader>aa`、`:Codex` 或 `:CodexToggle`
+打开或隐藏右侧分屏，宽度约占 40%。在分屏内按 `Ctrl-z` 返回代码，按 `Ctrl-q` 隐藏分屏。
+隐藏后重新打开可以继续当前会话。
+
+以下快捷键将内容填入 Codex 输入框，按回车提交。中文模板要求只分析代码，
+这是提示语，CLI 的写入权限仍由 Codex 自己的设置决定。
+
+| 键位 | 填入的内容 |
+| --- | --- |
+| `<leader>af` / `<leader>at` | 文件绝对路径 / 带行列号的光标位置 |
+| `<leader>av` | 选区原文和行号范围，仅可视模式 |
+| `<leader>ae` | 中文源码走读，包含职责、设计取舍和下一处阅读建议 |
+| `<leader>ac` | 分析调用链和异步边界 |
+| `<leader>ar` | 代码审查，关注可复现的问题和测试 |
+| `<leader>ax` | 分析当前文件或选中行里的诊断信息 |
+| `<leader>ap` | 选择以上四个中文模板 |
+
+例如，按 `V` 选中一段代码，再按 `<leader>ae`。检查右侧的选区和提示语，补充问题后按回车。
+普通模式下模板引用光标位置。可视模式下模板还附带当前缓冲区里的选区文本。
+
 ## 常用键位
 
 | 键位 | 功能 |
@@ -79,7 +102,7 @@ Harpoon 2 按工作目录保存书签。从仓库根目录启动 Neovim，可以
 | `<leader>tt` / `<leader>tf` / `<leader>tT` | 最近测试 / 当前文件 / 当前模块测试 |
 | `<leader>rr` / `<leader>rx` / `<leader>rc` | 重启 Rust LSP / 停止 / 重新加载工作区 |
 | `<leader>dgt` | 调试最近的 Go 测试 |
-| `<leader>aa` | 打开 Codex 窗口 |
+| `<leader>aa` | 显示或隐藏 Codex 分屏 |
 
 `<leader>cP` 优先使用系统剪贴板。没有可用的剪贴板工具时，支持 OSC 52 的终端仍可接收复制内容。
 若两者均不可用，按 `p` 可在 Neovim 内粘贴。
@@ -97,6 +120,7 @@ Harpoon 2 按工作目录保存书签。从仓库根目录启动 Neovim，可以
 ```sh
 nvim --headless "+lua dofile('tests/smoke.lua')"
 nvim --headless "+lua dofile('tests/reading.lua')"
+nvim --headless "+lua dofile('tests/codex.lua')"
 nvim --clean -l tests/ssh.lua
 ```
 
