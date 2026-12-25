@@ -3,6 +3,7 @@
 -- Add any additional options here
 vim.opt.relativenumber = true
 vim.g.autoformat = true
+vim.filetype.add({ extension = { gotmpl = "gotmpl" } })
 
 -- OSC52: enable clipboard forwarding over SSH via terminal escape sequence
 vim.g.clipboard = {

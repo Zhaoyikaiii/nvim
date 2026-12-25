@@ -1,5 +1,20 @@
 -- LSP-related shared configuration
 return {
+  {
+    "neovim/nvim-lspconfig",
+    opts = {
+      servers = {
+        basedpyright = require("lsp.basedpyright"),
+        ruff = require("lsp.ruff"),
+        vtsls = require("lsp.vtsls"),
+        lua_ls = require("lsp.lua_ls"),
+        jsonls = {},
+        -- rustaceanvim starts rust-analyzer itself.
+        rust_analyzer = { enabled = false },
+      },
+    },
+  },
+
   -- Configure mason.nvim for LSP management
   {
     "mason-org/mason.nvim",
@@ -29,11 +44,10 @@ return {
     },
   },
 
-  -- Auto-save configuration to reduce LSP load
+  -- Retain the plugin's default save events and debounce delayed writes.
   {
     "okuuva/auto-save.nvim",
     opts = {
-      trigger_events = { "InsertLeave", "BufLeave" }, -- Less frequent saves
       debounce_delay = 2000, -- Increase debounce to reduce LSP calls
     },
   },

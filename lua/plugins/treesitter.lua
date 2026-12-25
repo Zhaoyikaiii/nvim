@@ -15,6 +15,10 @@ return {
       -- Enable native treesitter highlight + nvim-treesitter indent per filetype
       vim.api.nvim_create_autocmd("FileType", {
         callback = function(ev)
+          -- Preserve the Rust filetype for rust-analyzer even when skipping highlighting.
+          if ev.match == "rust" and vim.fn.getfsize(vim.api.nvim_buf_get_name(ev.buf)) > 100 * 1024 then
+            return
+          end
           local ok = pcall(vim.treesitter.start, ev.buf)
           if ok then
             vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"

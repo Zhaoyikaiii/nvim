@@ -6,38 +6,30 @@ return {
     config = function()
       local lint = require("lint")
 
-      -- Point golangcilint to the mason-installed binary and fix args for v2
-      local golangci_bin = vim.fn.stdpath("data") .. "/mason/bin/golangci-lint"
-      if vim.fn.executable(golangci_bin) ~= 1 then
-        golangci_bin = "golangci-lint"
+      -- Keep nvim-lint's version-specific flags. Resolve the target per buffer,
+      -- since the editor may have been opened above several Go modules.
+      local go = lint.linters.golangcilint
+      go.args[#go.args] = function()
+        return vim.fs.root(0, "go.mod") and "." or vim.api.nvim_buf_get_name(0)
       end
-      lint.linters.golangcilint.cmd = golangci_bin
-      -- Rebuild args for golangci-lint v2 (args is computed at module load time
-      -- with the wrong binary, so we override it here explicitly)
-      lint.linters.golangcilint.args = function()
-        local go_mod = vim.fn.system({ "go", "env", "GOMOD" }):gsub("%s+", "")
-        local modifier = (go_mod == "/dev/null" or go_mod == "") and ":p" or ":h"
-        return {
-          "run",
-          "--output.json.path=stdout",
-          "--output.text.path=",
-          "--output.tab.path=",
-          "--output.html.path=",
-          "--output.checkstyle.path=",
-          "--output.code-climate.path=",
-          "--output.junit-xml.path=",
-          "--output.teamcity.path=",
-          "--output.sarif.path=",
-          "--issues-exit-code=0",
-          "--show-stats=false",
-          "--path-mode=abs",
-          vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), modifier),
-        }
+
+      local function lint_current()
+        if vim.bo.buftype ~= "" then
+          return
+        end
+        if vim.bo.filetype == "go" then
+          local file = vim.api.nvim_buf_get_name(0)
+          if vim.fn.filereadable(file) == 1 then
+            lint.try_lint(nil, { cwd = vim.fs.dirname(file) })
+          end
+        else
+          lint.try_lint()
+        end
       end
 
       lint.linters_by_ft = {
         go         = { "golangcilint" },
-        python     = { "ruff" },
+        -- The Ruff language server already publishes Python diagnostics.
         javascript = { "eslint_d" },
         typescript = { "eslint_d" },
         typescriptreact = { "eslint_d" },
@@ -48,14 +40,10 @@ return {
       local lint_augroup = vim.api.nvim_create_augroup("nvim_lint", { clear = true })
       vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
         group = lint_augroup,
-        callback = function()
-          lint.try_lint()
-        end,
+        callback = lint_current,
       })
 
-      vim.keymap.set("n", "<leader>cl", function()
-        lint.try_lint()
-      end, { desc = "Trigger lint" })
+      vim.keymap.set("n", "<leader>cl", lint_current, { desc = "Trigger lint" })
     end,
   },
 }

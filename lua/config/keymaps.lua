@@ -20,3 +20,4 @@ vim.keymap.set("n", "<leader>cP", function()
     { title = "Copy path" }
   )
 end, { desc = "Copy file path with line" })
+

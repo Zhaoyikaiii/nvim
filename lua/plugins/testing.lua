@@ -20,17 +20,7 @@ return {
           require("neotest").summary.open()
         end, desc = "Run file tests" },
       { "<leader>tT", function()
-          -- 找 go.mod 所在目录作为 root，而不是 cwd
-          local root = vim.loop.cwd()
-          -- 尝试向上找 go.mod
-          local path = vim.fn.expand("%:p:h")
-          while path ~= "/" do
-            if vim.fn.filereadable(path .. "/go.mod") == 1 then
-              root = path
-              break
-            end
-            path = vim.fn.fnamemodify(path, ":h")
-          end
+          local root = vim.fs.root(0, "go.mod") or vim.fn.getcwd()
           require("neotest").run.run(root)
           require("neotest").summary.open()
         end, desc = "Run all tests in module" },

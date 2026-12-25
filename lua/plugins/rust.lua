@@ -200,30 +200,6 @@ return {
     end,
   },
 
-  -- Configure treesitter with Rust-specific optimizations
-  {
-    "nvim-treesitter/nvim-treesitter",
-    opts = function(_, opts)
-      opts.ensure_installed = opts.ensure_installed or {}
-      table.insert(opts.ensure_installed, "rust")
-
-      -- Optimize highlighting for large Rust files
-      vim.filetype.add({
-        extension = {
-          rs = function(path, bufnr)
-            -- Disable treesitter for very large files
-            local size = vim.fn.getfsize(path)
-            if size and size > 100 * 1024 then -- 100KB
-              vim.bo[bufnr].syntax = "on"
-              return "rust_off"
-            end
-            return "rust"
-          end,
-        },
-      })
-    end,
-  },
-
   -- Add rust-specific keymaps for manual LSP control
   {
     "folke/which-key.nvim",
