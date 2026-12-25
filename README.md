@@ -4,10 +4,10 @@
 
 ## 环境要求
 
-- Neovim >= 0.11.3，推荐使用最新稳定版 0.12。
+- Neovim >= 0.11.3，本配置已在 0.13.0 上验证。
 - Git、ripgrep、fd、C 编译器、tar、curl，以及与 nvim-treesitter 匹配的 tree-sitter CLI。
 - Go、Node.js/npm、Python，以及 Rust 的 rustup 工具链，按使用的语言安装。
-- Rust：运行 `rustup component add rust-analyzer rustfmt clippy`。
+- Rust 运行 `rustup component add rustfmt clippy`，Mason 负责安装 rust-analyzer。
 - Nerd Font 用于图标；SSH 终端需支持 OSC52 复制。
 
 Ubuntu 22.04 等较旧系统需留意 tree-sitter CLI 预编译包的 glibc 要求；
@@ -31,8 +31,8 @@ Linux 配置目录：`~/.config/nvim`；Windows：`%LOCALAPPDATA%/nvim`。
 
 ## 配置入口
 
-- `lua/plugins/lsp.lua` 显式加载 `lua/lsp/*.lua`，统一管理语言服务器参数。
-- Go 的默认集成来自官方 Extra；个人覆盖保留在 `lua/lsp/gopls.lua`。
+- `lua/plugins/lsp.lua` 加载 Python、TypeScript 和 Lua 的配置，并启用 JSON 语言服务。
+- Go 使用官方 Extra。`lua/plugins/go-lang.lua` 加载 `lua/lsp/gopls.lua`，lint 按当前文件所在的包执行。
 - Rust 由 rustaceanvim 单独启动，避免重复 rust-analyzer。见 [Rust 性能说明](RUST_OPTIMIZATION.md)。
 - Treesitter、Mason、格式化和 lint 保留 LazyVim 的初始化，只覆盖选项。
 - Python 诊断由 Ruff LSP 提供，避免 nvim-lint 重复运行 Ruff。
@@ -67,8 +67,11 @@ Obsidian 使用社区维护的 `obsidian-nvim/obsidian.nvim` 3.x，默认笔记�
 | `<leader>dgt` | 调试最近的 Go 测试 |
 | `<leader>aa` | 打开 Codex 窗口 |
 
-注释、自动配对和缩进线使用 LazyVim 默认实现。原来的内存清理命令已移除：
-编辑器不会再清空复制/搜索记录，也不会因内存阈值或目录切换停止语言服务器。
+注释、自动配对和缩进线使用 LazyVim 默认实现。普通源码超过 3 MiB 时进入大文件模式，压缩文件仍按平均行长判断。
+
+`<leader>ms` 或 `:MemoryStatus` 显示 Neovim 进程和 Lua 堆的内存占用。
+`<leader>mc` 或 `:MemoryCleanup` 只触发 Lua 垃圾回收，保留寄存器、搜索和撤销历史。
+切换目录和回收内存都不会停止语言服务。
 
 ## 验证
 

@@ -26,7 +26,6 @@ return {
       panel = false,
       use_buffer = false,
       name = "Codex",
-      pkg_name = "Codex",
       cmd = "codex",
     },
   },

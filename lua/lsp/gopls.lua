@@ -5,7 +5,6 @@ return {
     gopls = {
       gofumpt = true,
       codelenses = {
-        gc_details = false,
         generate = true,
         regenerate_cgo = true,
         run_govulncheck = true,
@@ -27,10 +26,10 @@ return {
         nilness = true,
         unusedparams = true,
         unusedwrite = true,
-        useany = true,
+        shadow = true,
       },
       usePlaceholders = true,
-      completeUnimported = true,
+      diagnosticsDelay = "500ms",
       staticcheck = true,
       directoryFilters = { "-.git", "-.vscode", "-.idea", "-node_modules" },
     },

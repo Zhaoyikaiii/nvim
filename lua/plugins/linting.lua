@@ -1,3 +1,19 @@
+-- The built-in linter picks its final argument once, using the startup cwd.
+-- Run it in the buffer's package even when Neovim opened above several modules.
+local function prepare_go_lint(filename)
+  if vim.fn.executable("golangci-lint") ~= 1 or vim.fn.filereadable(filename) ~= 1 then
+    return false
+  end
+  local go = require("lint").linters.golangcilint
+  -- Queue overlapping package checks instead of failing on the global lock.
+  if not vim.tbl_contains(go.args, "--allow-serial-runners") then
+    table.insert(go.args, 2, "--allow-serial-runners")
+  end
+  go.cwd = vim.fs.dirname(filename)
+  go.args[#go.args] = vim.fs.root(filename, "go.mod") and "." or filename
+  return true
+end
+
 return {
   {
     "mfussenegger/nvim-lint",
@@ -15,7 +31,7 @@ return {
       linters = {
         golangcilint = {
           condition = function(ctx)
-            return vim.fn.executable("golangci-lint") == 1 and vim.fs.root(ctx.filename, { "go.mod", "go.work" }) ~= nil
+            return prepare_go_lint(ctx.filename)
           end,
         },
         eslint_d = {
@@ -44,7 +60,9 @@ return {
       {
         "<leader>cL",
         function()
-          require("lint").try_lint()
+          if vim.bo.filetype ~= "go" or prepare_go_lint(vim.api.nvim_buf_get_name(0)) then
+            require("lint").try_lint()
+          end
         end,
         desc = "Run linters",
       },

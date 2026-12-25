@@ -1,5 +1,6 @@
 vim.opt.relativenumber = true
 vim.g.autoformat = true
+vim.filetype.add({ extension = { gotmpl = "gotmpl" } })
 
 -- Remote copies use OSC52; pastes use the local register instead of querying a
 -- terminal clipboard that may be unsupported or time out over SSH/tmux.

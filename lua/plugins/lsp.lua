@@ -3,7 +3,7 @@ return {
     "neovim/nvim-lspconfig",
     opts = {
       servers = {
-        gopls = require("lsp.gopls"),
+        jsonls = {},
         basedpyright = require("lsp.basedpyright"),
         ruff = require("lsp.ruff"),
         vtsls = require("lsp.vtsls"),

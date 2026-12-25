@@ -1,5 +1,12 @@
 -- Global performance and memory optimizations
 return {
+  -- Keep language services on readable source files such as Alma's server.ts.
+  -- Snacks still switches minified files to bigfile mode based on line length.
+  {
+    "folke/snacks.nvim",
+    opts = { bigfile = { size = 3 * 1024 * 1024 } },
+  },
+
   -- Configure bufferline with memory optimizations
   {
     "akinsho/bufferline.nvim",
