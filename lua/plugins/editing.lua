@@ -21,7 +21,15 @@ return {
         disabled_filetypes = { statusline = { "dashboard", "oil" } },
       },
       sections = {
-        lualine_a = { "mode" },
+        lualine_a = {
+          "mode",
+          {
+            function()
+              return "READ"
+            end,
+            cond = require("config.reading").enabled,
+          },
+        },
         lualine_b = { "branch", "diff", "diagnostics" },
         lualine_c = { { "filename", path = 1 } },
         lualine_x = { "encoding", "fileformat", "filetype" },

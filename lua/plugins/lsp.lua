@@ -20,7 +20,7 @@ return {
       trigger_events = {
         immediate_save = { "BufLeave" },
         defer_save = { "InsertLeave" },
-        cancel_deferred_save = { "InsertEnter" },
+        cancel_deferred_save = { "InsertEnter", { "User", pattern = "ReadingModeEnter" } },
       },
       debounce_delay = 2000,
       condition = function(buf)

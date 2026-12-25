@@ -27,7 +27,7 @@ Linux 配置目录：`~/.config/nvim`；Windows：`%LOCALAPPDATA%/nvim`。
 - `:Lazy restore`：恢复仓库锁文件中的插件版本。
 - `:Lazy update`：更新兼容范围内的插件；验证后提交新的锁文件。
 - `:TSUpdate`：同步解析器。
-- `:LazyExtras`：管理扩展，当前启用了 Go、LuaSnip 和 Neotest。
+- `:LazyExtras` 管理扩展，当前启用了 Go、LuaSnip、Neotest、Harpoon 2 和 Treesitter Context。
 
 ## 配置入口
 
@@ -55,6 +55,19 @@ Obsidian 使用社区维护的 `obsidian-nvim/obsidian.nvim` 3.x，默认笔记�
 原先 root 用户的 `/root/workspace/TheForest` 路径保持一致。命令更新为
 `:Obsidian new`、`:Obsidian search` 等，原来的 `<leader>o...` 键位保留。
 
+## 源码阅读
+
+按 `<leader>uR` 或运行 `:ReadingMode` 切换阅读模式。默认关闭，开启时状态栏显示 `READ`。
+模式作用于当前 Neovim 实例的所有缓冲区。它暂停自动保存和保存时格式化，隐藏行内诊断文字，
+保留诊断标记、LSP 导航和手动 `:w`。再次切换会恢复原设置。退出前可用 `:ls +` 查看未保存的修改。
+
+Treesitter Context 默认在窗口顶部显示最多三行上下文，按 `<leader>ut` 切换。
+进入阅读模式时会临时开启上下文，离开后恢复原状态。
+
+Harpoon 2 按工作目录保存书签。从仓库根目录启动 Neovim，可以在多个子项目间共用同一组书签。
+按 `<leader>H` 添加当前文件，按 `<leader>h` 编辑书签列表，按 `<leader>1` 到 `<leader>9` 跳转。
+在支持调用层级的语言中，用 `gai` 查看谁调用了当前函数，`gao` 查看它调用了哪些函数。
+
 ## 常用键位
 
 | 键位 | 功能 |
@@ -79,6 +92,7 @@ Obsidian 使用社区维护的 `obsidian-nvim/obsidian.nvim` 3.x，默认笔记�
 
 ```sh
 nvim --headless "+lua dofile('tests/smoke.lua')"
+nvim --headless "+lua dofile('tests/reading.lua')"
 nvim --clean -l tests/ssh.lua
 ```
 
