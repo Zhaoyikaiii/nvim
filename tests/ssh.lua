@@ -18,6 +18,45 @@ vim.fn.setreg('"', { "local", "register" }, "V")
 local paste = vim.g.clipboard.paste["+"]()
 assert(vim.deep_equal(paste, { { "local", "register" }, "V" }))
 
+local copy_location = dofile("lua/config/copy_location.lua")
+local level
+local notify = vim.notify
+vim.notify = function(_, severity)
+  level = severity
+end
+local file = vim.fn.tempname() .. " 代码.go"
+vim.api.nvim_buf_set_name(0, file)
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "first", "second" })
+vim.api.nvim_win_set_cursor(0, { 2, 0 })
+local location = file .. ":2"
+copy_location()
+assert(copied == location and vim.fn.getreg("0") == location)
+
+-- A terminal can support OSC 52 without SSH variables or a clipboard provider.
+local has = vim.fn.has
+vim.fn.has = function(feature, ...)
+  if feature == "clipboard" then
+    return 0
+  end
+  return has(feature, ...)
+end
+vim.env.SSH_CONNECTION = nil
+vim.o.clipboard = "unnamedplus"
+vim.g.termfeatures = { osc52 = true }
+copied = nil
+copy_location()
+assert(copied == location and level == vim.log.levels.INFO)
+vim.g.termfeatures = { osc52 = false }
+copied = nil
+copy_location()
+assert(copied == nil and level == vim.log.levels.WARN)
+assert(vim.fn.getreg('"') == location and vim.fn.getregtype("0") == "v")
+vim.fn.has = has
+vim.notify = notify
+vim.o.clipboard = ""
+vim.env.SSH_CONNECTION = "test"
+print("PASS: file location over SSH, terminal fallback and register-only copy")
+
 local delegated
 vim.ui.open = function(path, opts)
   delegated = { path, opts }

@@ -75,10 +75,14 @@ Harpoon 2 按工作目录保存书签。从仓库根目录启动 Neovim，可以
 | `<leader>ff` / `<leader>fg` | Telescope 文件搜索 / Snacks 全局搜索 |
 | `-` | Oil 文件管理 |
 | `<leader>cf` / `<leader>cL` | 格式化 / 手动 lint |
+| `<leader>cP` | 复制当前文件的绝对路径和行号，如 `/project/main.go:42` |
 | `<leader>tt` / `<leader>tf` / `<leader>tT` | 最近测试 / 当前文件 / 当前模块测试 |
 | `<leader>rr` / `<leader>rx` / `<leader>rc` | 重启 Rust LSP / 停止 / 重新加载工作区 |
 | `<leader>dgt` | 调试最近的 Go 测试 |
 | `<leader>aa` | 打开 Codex 窗口 |
+
+`<leader>cP` 优先使用系统剪贴板。没有可用的剪贴板工具时，支持 OSC 52 的终端仍可接收复制内容。
+若两者均不可用，按 `p` 可在 Neovim 内粘贴。
 
 注释、自动配对和缩进线使用 LazyVim 默认实现。普通源码超过 3 MiB 时进入大文件模式，压缩文件仍按平均行长判断。
 
